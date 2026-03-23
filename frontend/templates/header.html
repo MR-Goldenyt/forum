@@ -1,0 +1,38 @@
+{{define "header"}}
+<header class="site-header page-home">
+  <div class="container">
+    <div class="nav">
+      <a class="brand" href="/home">Forum</a>
+      <nav class="nav__inner" aria-label="Main">
+        <ul class="nav__list">
+          <li class="nav__item"><a class="nav__link" href="/home">Home</a></li>
+          {{if .User}}
+          <li class="nav__item">
+            <a class="nav__link" href="/posts/new">Create</a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="/inbox">Inbox</a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="/profile" style="display:flex; align-items:center; line-height:1;">
+              <span>Profile</span>
+              {{if .User.AvatarURL}}
+              <span style="text-decoration: none;"> |</span>
+              <img src="{{.User.AvatarURL}}" alt="Avatar" class="nodrag">
+              {{end}}
+            </a>
+          </li>
+          {{else}}
+          <li class="nav__item">
+            <a class="nav__link" href="/login">Login</a>
+          </li>
+          <li class="nav__item">
+            <a class="nav__link" href="/register">Register</a>
+          </li>
+          {{end}}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+{{end}}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Create Post · Forum</title>
+</head>
+
+<body class="site theme--gaming">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container">
+      <section class="stack">
+        <h1 class="page-title">Create a new post</h1>
+        {{if .Error}}
+        <div class="alert alert--error" role="alert">{{.Error}}</div>
+        {{end}}
+        <div class="card">
+          <!-- Empty action posts back to the same URL handled by CreatePostHandler -->
+          <form class="form" method="POST" action="" enctype="multipart/form-data">
+            <div class="form__group">
+              <label class="form__label" for="title">Title</label>
+              <input class="form__control input" id="title" name="title" type="text" maxlength="150" placeholder="Enter a catchy title"
+                value="{{.Title}}" required />
+            </div>
+            <div class="form__group">
+              <label class="form__label" for="content">Content</label>
+              <textarea class="form__control textarea" id="content" name="content" rows="8" maxlength="450"
+                placeholder="Write your post here..." required>{{.Content}}</textarea>
+            </div>
+            <div class="form__group">
+              <label class="form__label">Attach image</label>
+              <input class="form__control" type="file" name="image" title="File must be JPG, JPEG, PNG or GIF and less than 20MB"
+                accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif" />
+              <span class="form__help">Allowed formats: JPG, JPEG, PNG, GIF. Max size: 20MB.</span>
+            </div>
+            <div class="form__group">
+              <label class="form__label">Categories</label>
+              <div class="categories-container">
+                {{range .Categories}}
+                <label class="category-item">
+                  <input type="checkbox" name="categories" value="{{.ID}}" />
+                  {{.Name}}
+                </label>
+                {{end}}
+              </div>
+            </div>
+            <div class="form__actions">
+              <button class="btn btn--primary" type="submit">Publish</button>
+              <a class="btn btn--ghost" href="/home">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>

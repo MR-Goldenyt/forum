@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Post · Forum</title>
+</head>
+
+<body class="site theme--gaming">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container stack">
+      <article class="post card">
+        <header class="post__header">
+          <h1 class="post__title">{{.Post.Title}}</h1>
+          <div class="post__meta">by {{.Post.Author}} · {{.Post.CreatedAt}}</div>
+          <div class="post__categories">
+            {{range .Post.Categories}}
+            <span class="tag tag--category">{{.}}</span>
+            {{end}}
+          </div>
+        </header>
+
+        <div class="post__content">
+          {{if .Post.ImageURL}}
+          <div style="text-align:center; margin-bottom:1rem;">
+            <img src="{{.Post.ImageURL}}" loading="lazy" alt="Post image" class="nodrag" />
+          </div>
+          {{end}}
+          <p style="margin-block-start: 0%; margin-block-end: 0%">{{.Post.Content}}</p>
+        </div>
+
+        <footer class="post__actions">
+          <div class="post__stats">
+            {{if $.User}}
+            <!-- Upvote -->
+            <form class="vote" method="POST" action="/posts/like">
+              <input type="hidden" name="post_id" value="{{.Post.ID}}" />
+              <input type="hidden" name="redirect" value="/post?id={{.Post.ID}}" />
+              <button class="vote__btn {{if eq .Post.UserVote 1}}vote__btn-clicked{{end}} vote__btn--up btn btn--ghost" type="submit"
+                aria-label="Like">
+                👍 {{.Post.Likes}}
+              </button>
+            </form>
+
+            <!-- Downvote -->
+            <form class="vote" method="POST" action="/posts/dislike">
+              <input type="hidden" name="post_id" value="{{.Post.ID}}" />
+              <input type="hidden" name="redirect" value="/post?id={{.Post.ID}}" />
+              <button class="vote__btn {{if eq .Post.UserVote -1}}vote__btn-clicked{{end}} vote__btn--down btn btn--ghost" type="submit"
+                aria-label="Dislike">
+                👎 {{.Post.Dislikes}}
+              </button>
+            </form>
+            {{else}}
+            <!-- Tooltip for non-logged-in users -->
+            <div class="vote__tooltip-wrapper">
+              <button class="vote__btn vote__btn--up btn btn--ghost" type="button" disabled>
+                👍 {{.Post.Likes}}
+              </button>
+              <div class="vote__tooltip">Log in to vote!</div>
+            </div>
+
+            <div class="vote__tooltip-wrapper">
+              <button class="vote__btn vote__btn--down btn btn--ghost" type="button" disabled>
+                👎 {{.Post.Dislikes}}
+              </button>
+              <div class="vote__tooltip">Log in to vote!</div>
+            </div>
+            {{end}}
+          </div>
+        </footer>
+      </article>
+
+      <section class="comments">
+        <header id="comments-section" class="comments__header">
+          <h2>Comments ({{len .Comments}})</h2>
+        </header>
+
+        <ul class="list list--comments comments__list">
+          {{range .Comments}}
+          <li class="list__item">
+            <article id="comment-{{.ID}}" class="comment card">
+              <header class="comment__meta">
+                <span class="comment__author">{{.Author}}</span>
+                ·
+                <time>{{.CreatedAt}}</time>
+              </header>
+
+              <div class="comment__content">{{.Content}}</div>
+
+              <footer class="comment__actions">
+                <div class="comment__stats">
+                  {{if $.User}}
+                  <!-- Upvote -->
+                  <form class="vote" method="POST" action="/comments/like">
+                    <input type="hidden" name="comment_id" value="{{.ID}}" />
+                    <input type="hidden" name="redirect" value="/post?id={{$.Post.ID}}#comment-{{.ID}}" />
+                    <button class="vote__btn {{if eq .UserVote 1}}vote__btn-clicked{{end}} vote__btn--up btn btn--ghost" type="submit"
+                      aria-label="Like">
+                      👍 {{.Likes}}
+                    </button>
+                  </form>
+
+                  <!-- Downvote -->
+                  <form class="vote" method="POST" action="/comments/dislike">
+                    <input type="hidden" name="comment_id" value="{{.ID}}" />
+                    <input type="hidden" name="redirect" value="/post?id={{$.Post.ID}}#comment-{{.ID}}" />
+                    <button class="vote__btn {{if eq .UserVote -1}}vote__btn-clicked{{end}} vote__btn--down btn btn--ghost" type="submit"
+                      aria-label="Dislike">
+                      👎 {{.Dislikes}}
+                    </button>
+                  </form>
+                  {{else}}
+                  <!-- Tooltip for non-logged-in users -->
+                  <div class="vote__tooltip-wrapper">
+                    <button class="vote__btn vote__btn--up btn btn--ghost" type="button" disabled>
+                      👍 {{.Likes}}
+                    </button>
+                    <div class="vote__tooltip">Log in to vote!</div>
+                  </div>
+
+                  <div class="vote__tooltip-wrapper">
+                    <button class="vote__btn vote__btn--down btn btn--ghost" type="button" disabled>
+                      👎 {{.Dislikes}}
+                    </button>
+                    <div class="vote__tooltip">Log in to vote!</div>
+                  </div>
+                  {{end}}
+                </div>
+              </footer>
+            </article>
+          </li>
+          {{end}}
+        </ul>
+
+        {{if .User}}
+        <div id="comment-field" class="card comment-form">
+          <h3>Add a comment</h3>
+          <form class="form" method="POST" action="/comments/new">
+            <input type="hidden" name="post_id" value="{{$.Post.ID}}" />
+            <input type="hidden" name="comment_field" value="/post?id={{$.Post.ID}}#comment-field" />
+            <div class="form__group">
+              <label class="form__label" for="content">Your comment</label>
+              <textarea class="form__control textarea" id="content" name="content" rows="4" maxlength="300"
+                placeholder="Write your comment here..." required></textarea>
+            </div>
+            <div class="form__actions">
+              <button class="btn btn--primary" type="submit">Post comment</button>
+            </div>
+          </form>
+        </div>
+        {{end}}
+      </section>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>

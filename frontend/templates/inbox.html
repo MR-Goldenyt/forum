@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Inbox · Forum</title>
+</head>
+
+<body class="site theme--gaming">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container">
+      <section class="stack">
+        <header class="section-header">
+          <h1 class="title">Your Inbox</h1>
+          {{if .User}}
+          <p>Welcome back, <strong>{{.User.Username}}</strong></p>
+          {{end}}
+        </header>
+
+        <div class="stack">
+          {{if .NotificationData}}
+          {{range .NotificationData}}
+          <div id="notification-{{ .ID }}" class="card notification-card">
+            <div class="stack" style="--gap: 0.5rem;">
+              <div class="cluster" style="justify-content: space-between; align-items: baseline;">
+                <span class="notification-sender">From: <strong>{{.Sender}}</strong></span>
+                <small class="text-muted">{{.CreatedAt}}</small>
+              </div>
+
+              <h3 class="notification-title" style="margin: 0;">{{.Title}}</h3>
+              <p class="notification-message">{{.Message}}</p>
+
+              {{if .PostLink}}
+              <div class="cluster" style="margin-top: 0.5rem;">
+                <a href="{{.PostLink}}" class="button button--small">View Discussion</a>
+              </div>
+              {{end}}
+            </div>
+          </div>
+          {{end}}
+          {{else}}
+          <div class="empty">
+            <div class="empty__title">Your inbox is empty</div>
+            <p>You don't have any notifications right now.</p>
+            <a class="btn btn--secondary" href="{{if .PreviousURL}}{{.PreviousURL}}{{else}}/home{{end}}">Go back</a>
+          </div>
+          {{end}}
+        </div>
+        <div class="center-btn">
+          {{if .HasMore}}
+          <a class="btn btn--secondary btn--loadmore" href="/inbox?offset={{.Offset}}#notification-{{ .NextNotificationID}}">Load
+            more</a>
+          {{end}}
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>

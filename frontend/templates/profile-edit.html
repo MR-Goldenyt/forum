@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Edit Profile · Forum</title>
+  {{if .Flash}}
+  <meta http-equiv="refresh" content="3;url=/profile">
+  {{end}}
+</head>
+
+<body class="site theme--gaming">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container">
+      <section class="auth">
+        <div class="card auth__card">
+          <h1 class="page-title">Edit {{.User.Username}}'s Profile</h1>
+
+          {{if .Error}}
+          <div class="alert alert--error" role="alert">{{.Error}}</div>
+          {{end}} {{if .Flash}}
+          <div class="alert alert--success" role="status">{{.Flash}}</div>
+          {{end}}
+
+          <form class="form" method="POST" action="/profile/edit" enctype="multipart/form-data">
+            <!-- Username (locked) -->
+            <div class="form__group tooltip">
+              <label class="form__label" for="username">Username</label>
+              <input class="form__control input" id="username" name="username" type="text" value="{{.User.Username}}"
+                placeholder="{{.User.Username}}" required />
+              <span class="tooltiptext">
+                Username must be in English, 2-20 characters long and can only contain letters, numbers or special
+                characters(.-_$#).</span>
+            </div>
+
+            <!-- Full name -->
+            <div class="form__group tooltip">
+              <label class="form__label" for="name">Full name</label>
+              <input class="form__control input" id="name" name="name" type="text" placeholder="{{.User.Name}}" value="{{.User.Name}}"
+                required />
+              <span class="tooltiptext">
+                Name can only contain letters (A-Z, a-z) and spaces.</span>
+            </div>
+
+            <!-- Email -->
+            <div class="form__group tooltip">
+              <label class="form__label" for="email">Email</label>
+              <input class="form__control input" id="email" name="email" type="email" value="{{.User.Email}}" placeholder="{{.User.Email}}"
+                required />
+              <span class="tooltiptext">
+                Must be a valid email address.</span>
+            </div>
+
+            <!-- Birthday (simple text, no constraints) -->
+            <div class="form__group tooltip">
+              <label class="form__label" for="birthday">Birthdate</label>
+              <input class="form__control input" id="birthday" name="birthday" type="date" value="{{.User.Birthday}}"
+                placeholder="{{.User.Birthday}}" required />
+              <span class="tooltiptext">
+                Date is written in DD-MM-YYYY format.<br>
+                You must be at least 13 years old.
+              </span>
+            </div>
+
+            <!-- Bio -->
+            <!-- prettier-ignore -->
+            <div class="form__group tooltip">
+              <label class="form__label" for="bio">Bio</label>
+              {{if .User.Bio}}
+              <textarea class="form__control textarea" id="bio" name="bio" rows="4" placeholder="{{.User.Bio}}"
+                maxlength="500">{{.User.Bio}}</textarea>
+              {{else}}
+              <!-- prettier-ignore -->
+              <textarea class="form__control textarea" id="bio" name="bio" rows="4" maxlength="500"
+                placeholder="Your bio is empty. Add something to let people know more about you.">{{.User.Bio}}</textarea>
+              {{end}}
+              <span class="tooltiptext">
+                Must be at most 500 characters.</span>
+
+            </div>
+
+            <!-- Avatar -->
+            <div class="form__group">
+              <label class="form__label">Profile image</label>
+              {{if .User.AvatarURL}}
+              <div class="avatar-container">
+                <img class="nodrag" src="{{.User.AvatarURL}}" alt="{{.User.Username}}'s avatar" style="margin-bottom: 8px;" />
+              </div>
+              {{end}}
+              <input class="form__control" type="file" name="avatar" title="File must be JPG, JPEG, or PNG and less than 4MB"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+              <span class="form__help">Allowed formats: JPG, JPEG, PNG. Max size: 4MB.</span>
+            </div>
+
+            <!-- Remove avatar -->
+            {{if .User.AvatarURL}}
+            <div class="form__group">
+              <label class="form__label" for="remove_avatar"><input id="remove_avatar" name="remove_avatar" type="checkbox"
+                  value="1" />Remove current image</label>
+            </div>
+            {{end}}
+
+            <!-- Actions -->
+            <div class="form__actions">
+              <button class="btn btn--primary" type="submit">Save changes</button>
+              <a class="btn btn--ghost" href="/profile">Cancel</a>
+              <span style="margin: 0 auto;"></span>
+              <a class="btn btn--danger" href="/logout">Logout</a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>

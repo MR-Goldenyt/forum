@@ -1,0 +1,5 @@
+image_cache/
+.env
+# Also ignore your compiled binaries
+forum
+*.exe

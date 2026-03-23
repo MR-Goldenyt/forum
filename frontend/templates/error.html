@@ -1,0 +1,37 @@
+{{/* templates/error.html */}}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>{{if .Status}}Error {{.Status}}{{else}}Error{{end}} · Forum</title>
+</head>
+
+<body class="site theme--gaming">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container">
+      <section class="stack">
+        <div class="alert alert--error" role="alert">
+          <strong>{{if .Status}}Error {{.Status}}{{end}}{{if .StatusText}} — {{.StatusText}}{{end}}</strong>
+        </div>
+
+        <div class="card">
+          <p>{{if .Message}}{{.Message}}{{else}}Please try again or return to the home page.{{end}}</p>
+          <div class="cluster">
+            <a class="btn btn--primary" href="{{if .PreviousURL}}{{.PreviousURL}}{{else}}/home{{end}}">Go Back</a>
+            {{if .RetryURL}}<a class="btn btn--secondary" href="{{.RetryURL}}">Try again</a>{{end}}
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>

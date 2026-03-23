@@ -1,0 +1,87 @@
+{{define "profile"}}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Profile · Forum</title>
+</head>
+
+<body class="site theme--gaming">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container">
+      <section class="auth">
+        <div class="card auth__card">
+          <h1 class="page-title">{{.User.Username}}'s Profile</h1>
+
+          <!-- Read-only detail layout -->
+          <div class="form">
+            {{if .User.AvatarURL}}
+            <div class="form__group">
+              <label class="form__label">Avatar</label>
+              <div class="avatar-container">
+                <img class="nodrag" src="{{.User.AvatarURL}}" alt="{{.User.Username}}'s avatar" />
+              </div>
+            </div>
+            {{end}}
+
+            <div class="form__group">
+              <label class="form__label" for="username">Username</label>
+              <input class="form__control input" id="username" type="text" value="{{.User.Username}}" readonly disabled />
+            </div>
+
+            <div class="form__group">
+              <label class="form__label" for="name">Full name</label>
+              <input class="form__control input" id="name" type="text" value="{{.User.Name}}" readonly disabled />
+            </div>
+
+            {{if .User.Email}}
+            <div class="form__group">
+              <label class="form__label" for="email">Email</label>
+              <input class="form__control input" id="email" type="text" value="{{.User.Email}}" readonly disabled />
+            </div>
+            {{end}} {{if .User.Birthday}}
+            <div class="form__group">
+              <label class="form__label" for="birthday">Birthdate</label>
+              <input class="form__control input" id="birthday" type="text" value="{{.User.Birthday}}" readonly disabled />
+            </div>
+            {{end}}
+
+            <div class="form__group">
+              <label class="form__label" for="bio">Bio</label>
+              {{if .User.Bio}}
+              <textarea class="form__control textarea" id="bio" rows="4" readonly disabled>{{.User.Bio}}</textarea>
+              {{else}}
+              <!-- prettier-ignore -->
+              <input class="form__control input" id="bio" type="text"
+                placeholder="Your bio is empty. Add something to let people know more about you." readonly disabled />
+              {{end}}
+            </div>
+
+            <!-- Actions -->
+            <div class="form__actions">
+              <form method="get" action="/profile/edit" style="display:inline">
+                <input type="hidden" name="trigger_edit" value="1">
+                <button type="submit" class="btn btn--primary">Edit</button>
+              </form>
+              <span style="margin: 0 auto;"></span>
+              <form method="get" action="/logout" style="display: inline;">
+                <button type="submit" class="btn btn--danger">Logout</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>
+{{end}}

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Home · Forum</title>
+</head>
+
+<body class="site theme--gaming page-home">
+  {{template "header" .}}
+
+  <main class="site-main">
+    <div class="container">
+      {{if .Flash}}<div class="alert alert--success" role="status">{{.Flash}}</div>{{end}}
+
+      <div class="layout">
+        <!-- LEFT: sidebar -->
+        <aside class="layout__sidebar card--filters">
+          <section class="filters card">
+            <form class="form form--inline" method="GET" action="/home">
+              <div class="form__group">
+                <label class="form__label" for="category">Category</label>
+                <div class="categories-container">
+                  {{range .Categories}}
+                  <label class="category-item">
+                    <input type="checkbox" name="categories[]" value="{{.Name}}" {{if index $.SelectedCategoryMap .Name}}checked{{end}} />
+                    {{.Name}}
+                  </label>
+                  {{end}}
+                </div>
+              </div>
+
+              {{if .User}}
+              <div id="scope__form" class="form__group">
+                <label class="form__label" for="scope">Scope</label>
+                <select class="form__control select" id="scope" name="scope">
+                  <option value="">All posts</option>
+                  <option value="mine" {{if eq .Scope "mine" }}selected{{end}}>My posts</option>
+                  <option value="reacted" {{if eq .Scope "reacted" }}selected{{end}}>My reacted posts</option>
+                  <option value="commented" {{if eq .Scope "commented" }}selected{{end}}>My commented posts</option>
+
+                </select>
+              </div>
+              {{end}}
+              <div class="form__actions">
+                <button class="btn btn--primary" type="submit">Search</button>
+              </div>
+            </form>
+          </section>
+        </aside>
+
+        <!-- RIGHT: content -->
+        <section class="layout__content">
+          <section class="post-list stack">
+            {{if .Posts}}
+            <ul class="list list--posts">
+              {{range $i, $post := .Posts}} <li class="list__item">
+                <article id="post-{{.ID}}" class="post-card card">
+                  <header class="post-card__header">
+                    <h2 class="post-card__title"><a class="link" href="/post?id={{.ID}}">{{.Title}}</a></h2>
+                    <div class="post-card__meta">by {{.Author}} · {{.CreatedAt}}</div>
+                  </header>
+
+                  <div class="post-card__excerpt">{{.Excerpt}}</div>
+
+                  <div class="post-card__categories">
+                    {{range .Categories}}<span class="tag tag--category">{{.}}</span>{{end}}
+                  </div>
+
+                  <footer class="post-card__footer">
+                    <div class="post-card__stats">
+                      {{if $.User}}
+                      <form class="vote" method="POST" action="/posts/like">
+                        <input type="hidden" name="post_id" value="{{.ID}}" />
+                        <input type="hidden" name="redirect" value="/home{{if $.HasComment}}?scope=commented{{end}}#post-{{.ID}}" />
+                        <button class="vote__btn {{if eq .UserVote 1}}vote__btn-clicked{{end}} vote__btn--up btn btn--ghost" type="submit">
+                          👍 {{.Likes}}
+                        </button>
+                      </form>
+
+                      <form class="vote" method="POST" action="/posts/dislike">
+                        <input type="hidden" name="post_id" value="{{.ID}}" />
+                        <input type="hidden" name="redirect" value="/home{{if $.HasComment}}?scope=commented{{end}}#post-{{.ID}}" />
+                        <button class="vote__btn {{if eq .UserVote -1}}vote__btn-clicked{{end}} vote__btn--down btn btn--ghost"
+                          type="submit">
+                          👎 {{.Dislikes}}
+                        </button>
+                      </form>
+                      {{else}}
+                      <div class="vote__tooltip-wrapper">
+                        <button class="vote__btn vote__btn--up btn btn--ghost" type="button" disabled>👍
+                          {{.Likes}}
+                        </button>
+                        <div class="vote__tooltip">Log in to vote!</div>
+                      </div>
+                      <div class="vote__tooltip-wrapper">
+                        <button class="vote__btn vote__btn--down btn btn--ghost" type="button" disabled>👎
+                          {{.Dislikes}}
+                        </button>
+                        <div class="vote__tooltip">Log in to vote!</div>
+                      </div>
+                      {{end}}
+
+                      <span class="badge badge--count" style="user-select:none;">
+                        {{.CommentsCount}} 💬
+                      </span>
+                    </div>
+                  </footer>
+
+                  {{if $.Comments}}
+                  {{$extra := index $.Comments $i}}
+                  {{if $extra.Comments}}
+                  <div class="post-card__comments-wrapper" style="padding: 1rem; border-top: 0.2rem solid #1f2a44;">
+                    <p class="section-title" style="font-size: 0.8rem; font-weight: bold; opacity: 0.7;">YOUR COMMENTS
+                      ON THIS POST:</p>
+
+                    <ul class="list list--comments comments__list">
+                      {{range $extra.Comments}}
+                      <li class="list__item">
+                        <article id="comment-{{.ID}}" class="comment card">
+                          <header class="comment__meta">
+                            <span class="comment__author">{{.Author}}</span>
+                            ·
+                            <time>{{.CreatedAt}}</time>
+                          </header>
+
+                          <div class="comment__content">{{.Content}}</div>
+
+                          <footer class="comment__actions">
+                            <div class="comment__stats">
+                              {{if $.User}}
+                              <form class="vote" method="POST" action="/comments/like">
+                                <input type="hidden" name="comment_id" value="{{.ID}}" />
+                                <input type="hidden" name="redirect" value="/home?scope=commented#post-{{$post.ID}}" />
+                                <button class="vote__btn {{if eq .UserVote 1}}vote__btn-clicked{{end}} vote__btn--up btn btn--ghost"
+                                  type="submit" aria-label="Like">
+                                  👍 {{.Likes}}
+                                </button>
+                              </form>
+
+                              <form class="vote" method="POST" action="/comments/dislike">
+                                <input type="hidden" name="comment_id" value="{{.ID}}" />
+                                <input type="hidden" name="redirect" value="/home?scope=commented#post-{{$post.ID}}" />
+                                <button class="vote__btn {{if eq .UserVote -1}}vote__btn-clicked{{end}} vote__btn--down btn btn--ghost"
+                                  type="submit" aria-label="Dislike">
+                                  👎 {{.Dislikes}}
+                                </button>
+                              </form>
+                              {{else}}
+                              <div class="vote__tooltip-wrapper">
+                                <button class="vote__btn vote__btn--up btn btn--ghost" type="button" disabled>
+                                  👍 {{.Likes}}
+                                </button>
+                                <div class="vote__tooltip">Log in to vote!</div>
+                              </div>
+
+                              <div class="vote__tooltip-wrapper">
+                                <button class="vote__btn vote__btn--down btn btn--ghost" type="button" disabled>
+                                  👎 {{.Dislikes}}
+                                </button>
+                                <div class="vote__tooltip">Log in to vote!</div>
+                              </div>
+                              {{end}}
+                            </div>
+                          </footer>
+                        </article>
+                      </li>
+                      {{end}}
+                    </ul>
+                  </div>
+                  {{end}}
+                  {{end}}
+                </article>
+              </li>
+              {{end}}
+            </ul>
+            {{else}}
+            <div class="empty">
+              <div class="empty__title">No posts yet</div>
+              {{if .User}}<a class="btn btn--secondary" href="/posts/new">Create post</a>{{end}}
+            </div>
+            {{end}}
+          </section>
+          <div class="center-btn">
+            {{if .HasMore}}
+            <a class="btn btn--secondary btn--loadmore"
+              href="/home?offset={{.Offset}}{{range .SelectedCategories}}&categories[]={{.}}{{end}}{{if .Scope}}&scope={{.Scope}}{{end}}#post-{{.NextPostID}}">Load
+              more</a>
+            {{end}}
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  {{template "footer" .}}
+</body>
+
+</html>

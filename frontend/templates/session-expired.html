@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="shortcut icon" href="/static?file=favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="30;url=/session/choice?action=logout">
+  <link rel="stylesheet" href="/static?file=forum.css" />
+  <title>Session Expired · Forum</title>
+  {{if .Flash}}
+  {{end}}
+</head>
+
+<body class="site theme--gaming is-modal-open">
+  <!-- Keep the shell visible but make it unfocusable/non-interactive -->
+  <div inert>
+    {{template "header" .}}
+  </div>
+
+  <main class="site-main" aria-hidden="true" inert>
+    <div class="container">
+      <section class="stack">
+        <div class="card">
+          <p class="muted">Your session has expired. Please choose an option in the dialog.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div inert>
+    {{template "footer" .}}
+  </div>
+
+  <!-- Full-screen overlay that captures all clicks & focus -->
+  <div class="session-overlay" role="dialog" aria-modal="true" aria-labelledby="sess-title">
+    <div class="card session-card">
+      <h1 id="sess-title" class="page-title">Session expired</h1>
+
+      <div class="alert alert--warning" role="status">
+        For your security, your session is being ended.
+      </div>
+
+      <p class="muted">
+        You can stay logged in to continue where you left off, or log out safely.
+      </p>
+
+      <form class="form" method="POST" action="/session/choice">
+        <input type="hidden" name="redirect" value="{{.Redirect}}" />
+        <div class="form__actions">
+          <button type="submit" name="action" value="extend" class="btn btn--primary" autofocus>
+            Stay logged in
+          </button>
+          <button type="submit" name="action" value="logout" class="btn btn--danger">
+            Log out
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+
+</html>
